@@ -69,6 +69,20 @@ splunky:
       api-key: ${REMOTE_LLM_API_KEY:}
       model: ${REMOTE_LLM_MODEL:gpt-5.4}
       max-completion-tokens: ${REMOTE_LLM_MAX_COMPLETION_TOKENS:2048}
+      ib2b:
+        token-url: ${REMOTE_LLM_IB2B_TOKEN_URL:}
+        username: ${REMOTE_LLM_IB2B_USERNAME:}
+        password: ${REMOTE_LLM_IB2B_PASSWORD:}
+        token-ttl-seconds: ${REMOTE_LLM_IB2B_TOKEN_TTL_SECONDS:600}
+      # For internal remote LLMs, prefer explicit model entries:
+      # models:
+      #   - name: Qwen3-32B-AWQ
+      #     url: https://cmb-ib2b-dsp-pprod-ap.hk.zzzz:8443/<chat-completions-path>
+      #     auth: IB2B
+      #     user: UC0006040
+      #     max-completion-tokens: 150
+      # Legacy base-url/api-key Bearer config above is still supported.
+      models: []
   # Per-use-case provider/model overrides. Each key matches LlmUseCase.key().
   # `provider` accepts COPILOT_PERSONAL or REMOTE_API; `model` is optional and
   # overrides the provider's configured default for this call site only.

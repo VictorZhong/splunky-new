@@ -151,7 +151,7 @@ public class SplunkQueryPlanner {
     }
 
     private static String earliest(TimeRange timeRange) {
-        return firstNonBlank(timeRange == null ? null : timeRange.from(), "-30m");
+        return firstNonBlank(timeRange == null ? null : timeRange.from(), "-1h");
     }
 
     private static String latest(TimeRange timeRange) {

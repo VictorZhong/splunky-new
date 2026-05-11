@@ -27,8 +27,11 @@ VALUES ('COPILOT_PERSONAL', '<github-token>', now())
 ON CONFLICT (provider) DO UPDATE SET api_key = EXCLUDED.api_key, updated_at = now();
 ```
 
-`REMOTE_API` reads its endpoint and key from environment variables, not this
-table; set `REMOTE_LLM_BASE_URL`, `REMOTE_LLM_API_KEY`, and `REMOTE_LLM_MODEL`.
+`REMOTE_API` reads endpoint/auth config from environment variables/YAML, not
+this table. For internal IB2B-backed models, configure
+`splunky.llm.remote.models[]` with `auth: IB2B` and set
+`REMOTE_LLM_IB2B_TOKEN_URL`, `REMOTE_LLM_IB2B_USERNAME`, and
+`REMOTE_LLM_IB2B_PASSWORD`.
 
 ### 3. Run the backend
 
@@ -42,6 +45,7 @@ Optional env vars:
 - `SPKY_LLM_PRIMARY_PROVIDER` (default `COPILOT_PERSONAL`)
 - `SPKY_LLM_FALLBACK_PROVIDER` (default `REMOTE_API`)
 - `REMOTE_LLM_BASE_URL`, `REMOTE_LLM_API_KEY`, `REMOTE_LLM_MODEL` for an OpenAI-compatible remote LLM
+- `REMOTE_LLM_IB2B_TOKEN_URL`, `REMOTE_LLM_IB2B_USERNAME`, `REMOTE_LLM_IB2B_PASSWORD` for `auth: IB2B` remote models
 - `SPKY_USE_CASE_TITLE_PROVIDER` / `SPKY_USE_CASE_TITLE_MODEL` and friends — see `application.yml`
 - `SPLUNK_DEV_URL`, `SPLUNK_PROD_ON_PREM_URL`, `SPLUNK_PROD_AWS_URL` — Splunk endpoints
 
@@ -101,3 +105,25 @@ splunky:
 ```
 
 Use cases: `INTENT`, `PLANNING`, `DIAGNOSIS`, `FOLLOWUP_CLASSIFY`, `FOLLOWUP_ANSWER`, `TITLE`.
+
+Remote model registry example:
+
+```yaml
+splunky:
+  llm:
+    remote:
+      ib2b:
+        token-url: ${REMOTE_LLM_IB2B_TOKEN_URL}
+        username: ${REMOTE_LLM_IB2B_USERNAME}
+        password: ${REMOTE_LLM_IB2B_PASSWORD}
+      models:
+        - name: Qwen3-32B-AWQ
+          url: https://cmb-ib2b-dsp-pprod-ap.hk.zzzz:8443/<chat-completions-path>
+          auth: IB2B
+          user: UC0006040
+          max-completion-tokens: 150
+```
+
+`auth: IB2B` first calls the token translator and sends the returned JWT as
+`X-zzzz-E2E-Trust-Token` on the LLM request, plus
+`X-zzzz-Request-Correlation-Id`.

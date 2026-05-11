@@ -84,6 +84,7 @@ export interface QueryErrorState {
 export interface QueryResult {
   queryId: string;
   spl: string;
+  timeRangeLabel?: string;
   resultCount: number;
   durationMs: number;
   aiSummary: AiSummary | null;

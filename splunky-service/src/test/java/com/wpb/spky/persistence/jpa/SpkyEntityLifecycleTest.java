@@ -47,4 +47,39 @@ class SpkyEntityLifecycleTest {
         assertThat(entity.getCreatedAt()).isNotNull();
         assertThat(entity.getMetadataJson()).isEqualTo("{}");
     }
+
+    @Test
+    void investigationPrePersistFillsDefaults() {
+        SpkyInvestigationEntity entity = new SpkyInvestigationEntity();
+
+        entity.prePersist();
+
+        assertThat(entity.getCreatedAt()).isNotNull();
+        assertThat(entity.getUpdatedAt()).isNotNull();
+        assertThat(entity.getStatus()).isEqualTo("RUNNING");
+    }
+
+    @Test
+    void investigationRunPrePersistFillsDefaults() {
+        SpkyInvestigationRunEntity entity = new SpkyInvestigationRunEntity();
+
+        entity.prePersist();
+
+        assertThat(entity.getCreatedAt()).isNotNull();
+        assertThat(entity.getStatus()).isEqualTo("COMPLETED");
+        assertThat(entity.getDetectedEntitiesJson()).isEqualTo("{}");
+        assertThat(entity.getSummaryJson()).isEqualTo("{}");
+        assertThat(entity.getResultPayloadJson()).isEqualTo("{}");
+    }
+
+    @Test
+    void chatMessagePrePersistFillsDefaults() {
+        SpkyChatMessageEntity entity = new SpkyChatMessageEntity();
+
+        entity.prePersist();
+
+        assertThat(entity.getCreatedAt()).isNotNull();
+        assertThat(entity.getMessageType()).isEqualTo("TEXT");
+        assertThat(entity.getMetadataJson()).isEqualTo("{}");
+    }
 }

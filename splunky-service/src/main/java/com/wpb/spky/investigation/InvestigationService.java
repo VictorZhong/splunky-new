@@ -424,8 +424,8 @@ public class InvestigationService {
     private static TimeRange defaultTimeRangeIfMissing(TimeRange provided) {
         if (provided != null) return provided;
         Instant to = Instant.now();
-        Instant from = to.minus(30, ChronoUnit.MINUTES);
-        return new TimeRange("Last 30 min", from.toString(), to.toString(), new TimezoneOption("HKT", "+08:00"));
+        Instant from = to.minus(1, ChronoUnit.HOURS);
+        return new TimeRange("Last 1 hour", from.toString(), to.toString(), new TimezoneOption("HKT", "+08:00"));
     }
 
     private static int safeInt(long value) {

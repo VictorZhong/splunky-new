@@ -2,6 +2,7 @@ package com.wpb.spky.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.List;
 import java.util.Map;
 
 @ConfigurationProperties(prefix = "splunky")
@@ -63,7 +64,7 @@ public record SplunkyProperties(
         }
 
         public RemoteProperties remoteOrDefaults() {
-            return remote == null ? new RemoteProperties(null, null, null, null) : remote;
+            return remote == null ? new RemoteProperties(null, null, null, null, null, null) : remote;
         }
     }
 
@@ -94,7 +95,9 @@ public record SplunkyProperties(
             String baseUrl,
             String apiKey,
             String model,
-            Integer maxCompletionTokens
+            Integer maxCompletionTokens,
+            Ib2bProperties ib2b,
+            List<RemoteModelProperties> models
     ) {
         public String modelOrDefault() {
             return isBlank(model) ? "gpt-5.4" : model;
@@ -103,6 +106,36 @@ public record SplunkyProperties(
         public int maxCompletionTokensOrDefault() {
             return maxCompletionTokens == null ? 2048 : maxCompletionTokens;
         }
+
+        public int maxCompletionTokensOr(int defaultValue) {
+            return maxCompletionTokens == null ? defaultValue : maxCompletionTokens;
+        }
+    }
+
+    public record Ib2bProperties(
+            String tokenUrl,
+            String username,
+            String password,
+            Integer tokenTtlSeconds
+    ) {
+        public int tokenTtlSecondsOr(int defaultValue) {
+            return tokenTtlSeconds == null || tokenTtlSeconds <= 0
+                    ? defaultValue : tokenTtlSeconds;
+        }
+    }
+
+    /**
+     * Remote model registry entry. {@code url} is the full chat-completions
+     * endpoint. {@code auth} accepts {@code BEARER} or {@code IB2B}.
+     */
+    public record RemoteModelProperties(
+            String name,
+            String url,
+            String auth,
+            String apiKey,
+            String user,
+            Integer maxCompletionTokens
+    ) {
     }
 
     private static boolean isBlank(String value) {

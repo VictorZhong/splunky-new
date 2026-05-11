@@ -22,11 +22,22 @@ interface BackendInvestigation {
 
 interface BackendResult {
   runId: string;
+  context: BackendContext | null;
   summary: BackendSummary | null;
   rawLogs: BackendRawLog[] | null;
   queries: BackendSplQuery[] | null;
   timeline: BackendTimelineEvent[] | null;
   heatmap: BackendHeatmap | null;
+}
+
+interface BackendContext {
+  timeRange: BackendTimeRange | null;
+}
+
+interface BackendTimeRange {
+  label: string | null;
+  from: string | null;
+  to: string | null;
 }
 
 interface BackendTimelineEvent {
@@ -110,6 +121,8 @@ export interface StartInvestigationInput {
   timeRangeLabel?: string;
   timeRangeFrom?: string;
   timeRangeTo?: string;
+  timezoneLabel?: string;
+  timezoneOffset?: string;
   apiName?: string;
 }
 
@@ -130,7 +143,10 @@ export async function startInvestigation(
           label: input.timeRangeLabel ?? "Custom",
           from: input.timeRangeFrom,
           to: input.timeRangeTo ?? new Date().toISOString(),
-          timezone: { label: "UTC", offset: "+00:00" },
+          timezone: {
+            label: input.timezoneLabel ?? "Local",
+            offset: input.timezoneOffset ?? "+00:00",
+          },
         }
       : null,
     apiName: input.apiName ?? null,
@@ -249,6 +265,7 @@ function mapInvestigation(inv: BackendInvestigation): QueryResult {
   return {
     queryId: result?.runId ?? inv.activeRunId,
     spl: queries[0]?.spl ?? "",
+    timeRangeLabel: result?.context?.timeRange?.label ?? undefined,
     resultCount: result?.summary?.logsFound ?? totalLogs ?? logs.length,
     durationMs: totalDuration,
     aiSummary,

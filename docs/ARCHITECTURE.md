@@ -174,7 +174,7 @@ The result is a `FollowUpResponse` with a `badge` field — `from-cache` when no
 Two providers behind a common `LlmProvider` interface:
 
 - **`CopilotPersonalLlmProvider`** — talks to GitHub Copilot's chat completions endpoint. Bootstraps from `LLM_API_KEY` env or from `spky_llm_credential.api_key`. Refreshes the short-lived chat session token by calling `https://api.github.com/copilot_internal/v2/token` and writing it back into the credential row.
-- **`RemoteApiLlmProvider`** — generic OpenAI-compatible endpoint reading `splunky.llm.remote.{base-url, api-key, model}`.
+- **`RemoteApiLlmProvider`** — OpenAI-compatible remote endpoint. It keeps the legacy `splunky.llm.remote.{base-url, api-key, model}` Bearer path, and also supports the chat2pay-style `splunky.llm.remote.models[]` registry. A model entry can declare `auth: IB2B`; the provider then calls `Ib2bTokenClient` first, sends the returned JWT as `X-zzzz-E2E-Trust-Token`, and adds `X-zzzz-Request-Correlation-Id` to the LLM call.
 
 Both honor a per-request `model` override carried in `LlmCompletionRequest.model`. That field is set by `LlmSelection.complete(...)` based on the per-use-case override the router resolved.
 
@@ -222,6 +222,7 @@ JPA + Flyway. Tables prefixed `spky_`. Migrations:
 - `V2__seed_query_templates.sql` — initial SPL templates.
 - `V3__audit_staff_session_fields.sql` — augments audit columns.
 - `V4__simplify_llm_credential_storage.sql` — the only LLM credential table; one row per provider, plain text, no encryption (operator-managed).
+- `V5__enforce_timestamp_defaults.sql` — hardens audit timestamp defaults for databases migrated from earlier local iterations.
 
 `InvestigationPersistenceStore` is the write-through entrypoint used by `InvestigationService`. Two implementations selected by `splunky.persistence.enabled`:
 
@@ -264,6 +265,11 @@ The `splunky.persistence.enabled=false` profile swaps in `Noop*Store` and `InMem
                              │     <preview stub>
                              └── AskDrawer          (slides in from right when open)
 ```
+
+`InvestigationInputPage` sends an explicit `TimeRange` with every new
+investigation. Users can choose quick presets (15m, 30m, 1h, 4h, 24h) or a
+custom start/end datetime; the backend keeps a one-hour fallback only for API
+clients that omit `timeRange`.
 
 The shell uses a CSS grid that compresses the main column from 1fr to `1fr 400px` when the drawer opens — handoff §3.2 mandates "main content compresses; never overlays."
 
@@ -639,9 +645,14 @@ Every LLM call site has a deterministic fallback. The investigation will still c
 
 This makes local dev painless (you can boot the backend without any Copilot key) and shields users from "the AI is down" outages — they still get the SPL panel, the raw log table, and the timeline.
 
-### 10.5 Frontend derives v2 visualizations client-side
+### 10.5 Backend-built evidence views
 
-`TimelineChart` and `ServiceHeatmap` build their data from the same `result.logs` array used by the list view. They could read from a backend-built `result.timeline` / `result.serviceGraph`, but those fields are still empty in the v1 backend (the splunky-old evidence builders are stubbed). Deriving client-side ships v2 visuals immediately. When the backend evidence layer lands, swap the data source — the components don't need to change shape.
+`TimelineChart` and `ServiceHeatmap` consume `result.timeline` and `result.heatmap`
+from the backend. `TimelineBuilder` derives timeline events from the active
+Splunk result rows in memory; `ServiceHeatmapBuilder` rolls those events into
+per-service buckets. The raw Splunk rows still return to the browser for the
+active list view, but they are stripped before persistence and are not used by
+the frontend to infer timeline/heatmap data.
 
 ### 10.6 Plain-text LLM credentials, no admin UI
 
@@ -661,7 +672,7 @@ If we ever ship multi-tenant or move to a shared cluster, this decision flips.
 
 ```bash
 cd splunky-service
-mvn test                      # 34 unit tests (JUnit 5 + AssertJ)
+mvn test                      # backend unit tests (JUnit 5 + AssertJ)
 mvn spring-boot:run           # localhost:8080
 ```
 
@@ -673,6 +684,9 @@ LLM_API_KEY                            # Copilot bootstrap, optional
 SPKY_LLM_PRIMARY_PROVIDER              # COPILOT_PERSONAL | REMOTE_API
 SPKY_USE_CASE_DIAGNOSIS_PROVIDER       # per-use-case override
 SPKY_USE_CASE_DIAGNOSIS_MODEL
+REMOTE_LLM_IB2B_TOKEN_URL              # token translator for remote auth=IB2B
+REMOTE_LLM_IB2B_USERNAME
+REMOTE_LLM_IB2B_PASSWORD
 SPLUNK_DEV_URL, SPLUNK_PROD_*_URL      # Splunk endpoints
 SPLUNK_TRUST_ALL_SSL                   # internal-cert escape hatch
 ```

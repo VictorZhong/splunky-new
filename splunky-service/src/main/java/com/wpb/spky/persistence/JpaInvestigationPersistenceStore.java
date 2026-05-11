@@ -76,6 +76,7 @@ public class JpaInvestigationPersistenceStore implements InvestigationPersistenc
         }
         SpkyInvestigationEntity inv = investigations.findById(investigationId)
                 .orElseGet(SpkyInvestigationEntity::new);
+        Instant now = Instant.now();
         inv.setInvestigationId(investigationId);
         inv.setUserId(session.userId());
         inv.setSessionId(session.sessionId());
@@ -89,7 +90,10 @@ public class JpaInvestigationPersistenceStore implements InvestigationPersistenc
         // Postgres can satisfy both non-deferrable FKs.
         inv.setActiveRunId(null);
         inv.setStatus("RUNNING");
-        inv.setUpdatedAt(Instant.now());
+        if (inv.getCreatedAt() == null) {
+            inv.setCreatedAt(now);
+        }
+        inv.setUpdatedAt(now);
         investigations.saveAndFlush(inv);
 
         runs.saveAndFlush(buildRunEntity(runId, investigationId, 1, "INITIAL", investigation));
@@ -296,7 +300,11 @@ public class JpaInvestigationPersistenceStore implements InvestigationPersistenc
                 "apiName", nullSafe(investigation.input().apiName()),
                 "correlationId", nullSafe(investigation.input().correlationId()))));
         entity.setStatus("COMPLETED");
-        entity.setCompletedAt(Instant.now());
+        Instant now = Instant.now();
+        if (entity.getCreatedAt() == null) {
+            entity.setCreatedAt(now);
+        }
+        entity.setCompletedAt(now);
 
         InvestigationResult result = investigation.activeResult();
         if (result != null && result.summary() != null) {
@@ -342,13 +350,15 @@ public class JpaInvestigationPersistenceStore implements InvestigationPersistenc
         entity.setMessageType("TEXT");
         entity.setContent(msg.content() == null ? "" : msg.content());
         entity.setAction(constrainAction(msg.actionType()));
+        Instant createdAt = null;
         if (msg.createdAt() != null) {
             try {
-                entity.setCreatedAt(Instant.parse(msg.createdAt()));
+                createdAt = Instant.parse(msg.createdAt());
             } catch (Exception ex) {
-                entity.setCreatedAt(Instant.now());
+                createdAt = Instant.now();
             }
         }
+        entity.setCreatedAt(firstNonNull(createdAt, Instant.now()));
         entity.setMetadataJson("{}");
         return entity;
     }

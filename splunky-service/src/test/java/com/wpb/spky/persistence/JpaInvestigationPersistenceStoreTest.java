@@ -106,13 +106,18 @@ class JpaInvestigationPersistenceStoreTest {
         when(investigations.saveAndFlush(any(SpkyInvestigationEntity.class))).thenAnswer(invocation -> {
             SpkyInvestigationEntity entity = invocation.getArgument(0);
             assertThat(entity.getActiveRunId()).isNull();
+            assertThat(entity.getCreatedAt()).isNotNull();
+            assertThat(entity.getUpdatedAt()).isNotNull();
             parentFlushedWithoutActiveRun.set(true);
             return entity;
         });
         when(runs.saveAndFlush(any(SpkyInvestigationRunEntity.class))).thenAnswer(invocation -> {
+            SpkyInvestigationRunEntity entity = invocation.getArgument(0);
+            assertThat(entity.getCreatedAt()).isNotNull();
+            assertThat(entity.getCompletedAt()).isNotNull();
             assertThat(parentFlushedWithoutActiveRun.get()).isTrue();
             runFlushed.set(true);
-            return invocation.getArgument(0);
+            return entity;
         });
         when(investigations.save(any(SpkyInvestigationEntity.class))).thenAnswer(invocation -> {
             assertThat(runFlushed.get()).isTrue();
@@ -120,13 +125,89 @@ class JpaInvestigationPersistenceStoreTest {
             assertThat(entity.getActiveRunId()).isEqualTo(runId);
             return entity;
         });
-        when(chatMessages.save(any(SpkyChatMessageEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(chatMessages.save(any(SpkyChatMessageEntity.class))).thenAnswer(invocation -> {
+            SpkyChatMessageEntity entity = invocation.getArgument(0);
+            assertThat(entity.getCreatedAt()).isNotNull();
+            return entity;
+        });
 
         JpaInvestigationPersistenceStore store = new JpaInvestigationPersistenceStore(
                 investigations, runs, chatMessages, new ObjectMapper());
         store.recordInitialRun(session(), exampleInvestigation(investigationId, runId), List.of(
                 new ChatMessage("msg-00000000-0000-4000-8000-000000000333",
-                        "USER", "hello", "2026-05-09T14:32:00Z", null, "run-" + runId)
+                        "USER", "hello", "2026-05-09T14:32:00Z", null, "run-" + runId),
+                new ChatMessage("msg-00000000-0000-4000-8000-000000000334",
+                        "ASSISTANT", "answer", null, null, "run-" + runId)
+        ));
+    }
+
+    @Test
+    void recordRerunAssignsTimestampsBeforeSavingRows() {
+        UUID investigationId = UUID.fromString("00000000-0000-4000-8000-000000000711");
+        UUID runId = UUID.fromString("00000000-0000-4000-8000-000000000722");
+        SpkyInvestigationEntity inv = new SpkyInvestigationEntity();
+        inv.setInvestigationId(investigationId);
+        inv.setCreatedAt(Instant.parse("2026-05-09T14:30:00Z"));
+
+        SpkyInvestigationJpaRepository investigations = mock(SpkyInvestigationJpaRepository.class);
+        SpkyInvestigationRunJpaRepository runs = mock(SpkyInvestigationRunJpaRepository.class);
+        SpkyChatMessageJpaRepository chatMessages = mock(SpkyChatMessageJpaRepository.class);
+
+        when(investigations.findById(investigationId)).thenReturn(Optional.of(inv));
+        when(runs.findById(runId)).thenReturn(Optional.empty());
+        when(runs.save(any(SpkyInvestigationRunEntity.class))).thenAnswer(invocation -> {
+            SpkyInvestigationRunEntity entity = invocation.getArgument(0);
+            assertThat(entity.getCreatedAt()).isNotNull();
+            assertThat(entity.getCompletedAt()).isNotNull();
+            return entity;
+        });
+        when(investigations.save(any(SpkyInvestigationEntity.class))).thenAnswer(invocation -> {
+            SpkyInvestigationEntity entity = invocation.getArgument(0);
+            assertThat(entity.getUpdatedAt()).isNotNull();
+            assertThat(entity.getActiveRunId()).isEqualTo(runId);
+            return entity;
+        });
+        when(chatMessages.save(any(SpkyChatMessageEntity.class))).thenAnswer(invocation -> {
+            SpkyChatMessageEntity entity = invocation.getArgument(0);
+            assertThat(entity.getCreatedAt()).isNotNull();
+            return entity;
+        });
+
+        JpaInvestigationPersistenceStore store = new JpaInvestigationPersistenceStore(
+                investigations, runs, chatMessages, new ObjectMapper());
+        store.recordRerun(session(), investigationWithRunHistory(investigationId, runId), List.of(
+                new ChatMessage("msg-00000000-0000-4000-8000-000000000733",
+                        "USER", "rerun it", null, "RERUN_QUERY", "run-" + runId)
+        ));
+    }
+
+    @Test
+    void recordCachedFollowUpAssignsMessageTimestampBeforeSaving() {
+        UUID investigationId = UUID.fromString("00000000-0000-4000-8000-000000000811");
+        SpkyInvestigationEntity inv = new SpkyInvestigationEntity();
+        inv.setInvestigationId(investigationId);
+
+        SpkyInvestigationJpaRepository investigations = mock(SpkyInvestigationJpaRepository.class);
+        SpkyInvestigationRunJpaRepository runs = mock(SpkyInvestigationRunJpaRepository.class);
+        SpkyChatMessageJpaRepository chatMessages = mock(SpkyChatMessageJpaRepository.class);
+
+        when(investigations.findById(investigationId)).thenReturn(Optional.of(inv));
+        when(chatMessages.save(any(SpkyChatMessageEntity.class))).thenAnswer(invocation -> {
+            SpkyChatMessageEntity entity = invocation.getArgument(0);
+            assertThat(entity.getCreatedAt()).isNotNull();
+            return entity;
+        });
+        when(investigations.save(any(SpkyInvestigationEntity.class))).thenAnswer(invocation -> {
+            SpkyInvestigationEntity entity = invocation.getArgument(0);
+            assertThat(entity.getUpdatedAt()).isNotNull();
+            return entity;
+        });
+
+        JpaInvestigationPersistenceStore store = new JpaInvestigationPersistenceStore(
+                investigations, runs, chatMessages, new ObjectMapper());
+        store.recordCachedFollowUp(session(), "inv-" + investigationId, List.of(
+                new ChatMessage("msg-00000000-0000-4000-8000-000000000833",
+                        "ASSISTANT", "cached answer", null, "ANSWER_FROM_CURRENT_RESULT", null)
         ));
     }
 
@@ -217,6 +298,22 @@ class JpaInvestigationPersistenceStoreTest {
                         "ANSWER_FROM_CURRENT_RESULT", "summary", createdAt)),
                 exampleResult(false),
                 List.of());
+    }
+
+    private static Investigation investigationWithRunHistory(UUID investigationId, UUID runId) {
+        Investigation original = exampleInvestigation(investigationId, runId);
+        return new Investigation(original.id(), original.activeRunId(), original.createdAt(), original.updatedAt(),
+                original.input(),
+                List.of(
+                        new InvestigationRunSummary("run-existing", 1, "Initial investigation",
+                                original.input().rawText(), "ANSWER_FROM_CURRENT_RESULT", "summary",
+                                original.createdAt()),
+                        new InvestigationRunSummary("run-" + runId, 2, "Refined investigation",
+                                original.input().rawText(), "RERUN_QUERY", "summary", original.updatedAt())
+                ),
+                original.activeResult(),
+                original.conversation()
+        );
     }
 
     private static InvestigationResult exampleResult(boolean withRawLogs) {
