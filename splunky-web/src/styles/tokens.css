@@ -1,0 +1,70 @@
+/* Design tokens — from docs/SPLUNKY_HANDOFF.md §2.
+ * Role-named, dark-mode ready. UI surfaces consume tokens, never raw hex. */
+
+:root {
+  /* Surfaces */
+  --surface-page: #efeee8;
+  --surface-primary: #ffffff;
+  --surface-secondary: #f5f4ee;
+  --surface-tertiary: #faf9f5;
+  --surface-info: #e6f1fb;
+  --surface-warning: #faeeda;
+  --surface-danger: #fcebeb;
+
+  /* Text */
+  --text-primary: #1f1f1d;
+  --text-secondary: #5f5e5a;
+  --text-tertiary: #6e6d68;
+  --text-info: #0c447c;
+  --text-warning: #854f0b;
+  --text-danger: #791f1f;
+
+  /* Severity / brand */
+  --severity-info: #888780;
+  --severity-warn: #ef9f27;
+  --severity-error: #e24b4a;
+  --severity-error-strong: #a32d2d;
+  --severity-error-soft: #f09595;
+  --brand-primary: #185fa5;
+  --brand-primary-hover: #134d86;
+
+  /* Borders */
+  --border-tertiary: rgba(31, 31, 29, 0.15);
+  --border-secondary: rgba(31, 31, 29, 0.3);
+  --border-info: #185fa5;
+
+  /* Typography */
+  --font-sans: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-h1: 22px;
+  --text-h2: 18px;
+  --text-h3: 16px;
+  --text-body: 14px;
+  --text-body-sm: 13px;
+  --text-meta: 12px;
+  --text-micro: 11px;
+  --text-caption: 10px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 10px;
+  --space-5: 12px;
+  --space-6: 14px;
+  --space-7: 16px;
+  --space-8: 18px;
+  --space-9: 24px;
+  --space-10: 32px;
+
+  /* Radius / shadow / motion */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-focus: 0 0 0 2px var(--surface-info);
+  --motion-fast: 120ms ease-out;
+  --motion-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}

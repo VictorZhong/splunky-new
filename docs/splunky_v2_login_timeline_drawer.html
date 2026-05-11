@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splunky · login + timeline + drawer mockups</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f4ee;
+    --color-background-tertiary: #faf9f5;
+    --color-background-info: #e6f1fb;
+    --color-background-warning: #faeeda;
+    --color-text-primary: #1f1f1d;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-info: #0c447c;
+    --color-text-warning: #854f0b;
+    --color-border-tertiary: rgba(31, 31, 29, 0.15);
+    --color-border-secondary: rgba(31, 31, 29, 0.30);
+    --color-border-info: #185fa5;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    background: #efeee8;
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  .page-label { font-size: 12px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin: 36px 0 10px; font-weight: 500; }
+  .page-label:first-child { margin-top: 0; }
+  button { font-family: inherit; color: inherit; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); cursor: pointer; transition: background 120ms; }
+  button:hover { background: var(--color-background-secondary); }
+  textarea, input { font-family: inherit; color: inherit; }
+
+  /* shared */
+  .frame { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-mark { width: 22px; height: 22px; border-radius: 6px; background: #185FA5; color: white; font-size: 12px; display: grid; place-items: center; font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); padding: 4px 10px; background: var(--color-background-secondary); border-radius: 999px; }
+  .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--color-background-info); color: var(--color-text-info); font-size: 11px; font-weight: 500; display: grid; place-items: center; }
+  .meta-btn { font-size: 12px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; }
+
+  /* login */
+  .lg-frame { background: var(--color-background-tertiary); padding: 36px 20px; border-radius: var(--border-radius-lg); }
+  .lg-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); max-width: 420px; margin: 0 auto; padding: 28px 28px 22px; }
+  .lg-mark { width: 38px; height: 38px; border-radius: 9px; background: #185FA5; color: white; font-weight: 500; display: grid; place-items: center; font-size: 16px; margin: 0 auto 14px; }
+  .lg-h1 { font-size: 18px; font-weight: 500; margin: 0 0 4px; text-align: center; }
+  .lg-sub { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 22px; text-align: center; }
+  .lg-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }
+  .lg-env { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .lg-env-opt { padding: 9px 10px; background: var(--color-background-primary); border: 2px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; text-align: left; transition: border-color 100ms; }
+  .lg-env-opt:hover { border-color: var(--color-border-secondary); }
+  .lg-env-opt.active { border-color: var(--color-border-info); background: var(--color-background-info); }
+  .lg-env-name { font-size: 13px; font-weight: 500; }
+  .lg-env-opt.active .lg-env-name { color: var(--color-text-info); }
+  .lg-env-url { font-size: 10px; color: var(--color-text-tertiary); font-family: var(--font-mono); margin-top: 3px; word-break: break-all; line-height: 1.3; }
+  .lg-env-opt.active .lg-env-url { color: var(--color-text-info); }
+  .lg-input { width: 100%; padding: 9px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; background: var(--color-background-primary); outline: none; }
+  .lg-input:focus { box-shadow: 0 0 0 2px var(--color-background-info); border-color: var(--color-border-info); }
+  .lg-cta { width: 100%; background: #185FA5; color: white; border: none; padding: 10px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 18px; }
+  .lg-cta:hover { background: #134d86; }
+  .lg-reassure { display: flex; gap: 8px; margin-top: 14px; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; }
+
+  /* timeline */
+  .t-strip { padding: 10px 18px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--color-text-secondary); }
+  .t-section { padding: 14px 18px; background: var(--color-background-tertiary); }
+  .t-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+  .t-segmented { display: inline-flex; padding: 3px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); }
+  .t-seg-btn { padding: 6px 12px; font-size: 12px; border: none; border-radius: 5px; cursor: pointer; background: transparent; color: var(--color-text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+  .t-seg-btn.active { background: var(--color-background-secondary); font-weight: 500; color: var(--color-text-primary); }
+  .t-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; }
+  .t-card + .t-card { margin-top: 12px; }
+  .t-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .t-card-title { font-size: 13px; font-weight: 500; margin: 0; }
+  .t-card-sub { font-size: 11px; color: var(--color-text-tertiary); margin: 0 0 12px; }
+  .t-ai-hint { display: flex; gap: 8px; padding: 8px 10px; background: #EEEDFE; border-radius: var(--border-radius-md); font-size: 12px; color: #3C3489; line-height: 1.5; margin-bottom: 12px; }
+
+  /* SPL panel */
+  .s-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .s-card-head { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .s-card-title { font-size: 13px; font-weight: 500; margin: 0; display: inline-flex; align-items: center; gap: 8px; }
+  .s-card-sub { font-size: 11px; color: var(--color-text-tertiary); }
+  .s-pre { margin: 0; padding: 14px 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; overflow-x: auto; background: var(--color-background-tertiary); white-space: pre; }
+  .s-kw { color: #185FA5; }
+  .s-str { color: #3B6D11; }
+  .s-num { color: #854F0B; }
+  .s-pipe { color: var(--color-text-secondary); font-weight: 500; }
+  .s-anno { padding: 12px 16px; border-top: 0.5px solid var(--color-border-tertiary); display: grid; gap: 10px; }
+  .s-anno-h { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 -2px; }
+  .s-anno-item { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: 12px; line-height: 1.5; }
+  .s-clause { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; background: var(--color-background-info); border-radius: 3px; color: var(--color-text-info); white-space: nowrap; height: fit-content; }
+  .s-foot { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); flex-wrap: wrap; gap: 8px; }
+  .s-foot-left { font-size: 11px; color: var(--color-text-tertiary); display: inline-flex; align-items: center; gap: 6px; }
+  .s-foot-actions { display: flex; gap: 6px; }
+  .s-cta-mini { background: #185FA5; color: #fff; border: none; padding: 6px 12px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; }
+
+  /* error cards */
+  .e-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .e-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 16px; display: flex; flex-direction: column; min-height: 200px; }
+  .e-icon { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; margin-bottom: 12px; flex-shrink: 0; font-size: 16px; }
+  .e-i-warn { background: #FAEEDA; color: #854F0B; }
+  .e-i-info { background: #E6F1FB; color: #0C447C; }
+  .e-i-neutral { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .e-title { font-size: 14px; font-weight: 500; margin: 0 0 6px; line-height: 1.35; }
+  .e-body { font-size: 12px; color: var(--color-text-secondary); line-height: 1.55; margin: 0; }
+  .e-ctx { margin: 10px 0 0; font-size: 11px; font-family: var(--font-mono); color: var(--color-text-tertiary); padding: 6px 10px; background: var(--color-background-tertiary); border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0.5px solid var(--color-border-tertiary); }
+  .e-actions { margin-top: auto; padding-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .e-cta { background: #185FA5; color: white; border: none; padding: 6px 12px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; }
+  .e-btn { padding: 6px 12px; font-size: 12px; }
+  .e-section-label { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 10px; }
+
+  /* drawer */
+  .d-split { display: grid; grid-template-columns: 220px 1fr; min-height: 520px; }
+  .d-peek { padding: 14px 12px; background: var(--color-background-tertiary); opacity: 0.5; border-right: 0.5px solid var(--color-border-tertiary); }
+  .d-peek-label { font-size: 9px; color: var(--color-text-tertiary); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .d-skeleton-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+  .d-sk-line { height: 6px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 4px; }
+  .d-drawer { background: var(--color-background-primary); display: flex; flex-direction: column; }
+  .d-drawer-head { padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .d-drawer-title { font-size: 13px; font-weight: 500; margin: 0; }
+  .d-drawer-context { font-size: 11px; color: var(--color-text-tertiary); margin: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d-conv { flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; }
+  .d-msg-user { align-self: flex-end; max-width: 85%; padding: 8px 12px; background: var(--color-background-info); color: var(--color-text-info); border-radius: 14px; font-size: 13px; line-height: 1.5; }
+  .d-msg-bot { font-size: 13px; line-height: 1.6; }
+  .d-msg-bot p { margin: 0; }
+  .d-msg-bot p + p { margin-top: 6px; }
+  .d-meta-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; padding: 3px 8px; border-radius: 4px; margin-bottom: 6px; font-weight: 500; }
+  .d-meta-cached { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .d-meta-requery { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .d-link { color: var(--color-text-info); cursor: pointer; }
+  .d-input-wrap { border-top: 0.5px solid var(--color-border-tertiary); padding: 10px 12px; background: var(--color-background-tertiary); }
+  .d-input-row { display: flex; gap: 6px; padding: 6px 6px 6px 12px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); align-items: center; }
+  .d-cta-mini { background: #185FA5; color: #fff; border: none; padding: 6px 12px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .d-input-hint { font-size: 10px; color: var(--color-text-tertiary); margin: 6px 4px 0; line-height: 1.4; }
+  .d-close-btn { background: transparent; border: none; padding: 4px; color: var(--color-text-tertiary); cursor: pointer; border-radius: 4px; flex-shrink: 0; }
+  .d-close-btn:hover { background: var(--color-background-secondary); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============= LOGIN ============= -->
+  <p class="page-label">State 0 · Sign in</p>
+  <div class="lg-frame">
+    <div class="lg-card">
+      <div class="lg-mark">S</div>
+      <p class="lg-h1">Sign in to Splunky</p>
+      <p class="lg-sub">Use your Splunk credentials. They're never stored.</p>
+
+      <p class="lg-label">Environment</p>
+      <div class="lg-env">
+        <button class="lg-env-opt"><div class="lg-env-name">DEV</div><div class="lg-env-url">splunk-dev.acme.io</div></button>
+        <button class="lg-env-opt active"><div class="lg-env-name">PROD 1</div><div class="lg-env-url">splunk-prod1.acme.io</div></button>
+        <button class="lg-env-opt"><div class="lg-env-name">PROD 2</div><div class="lg-env-url">splunk-prod2.acme.io</div></button>
+      </div>
+
+      <p class="lg-label">Splunk username</p>
+      <input class="lg-input" placeholder="victor.zhong" />
+
+      <p class="lg-label">Password</p>
+      <input class="lg-input" type="password" placeholder="••••••••" />
+
+      <button class="lg-cta">Sign in to PROD 1</button>
+
+      <div class="lg-reassure">
+        <i class="ti ti-shield-check" style="font-size:14px; color: var(--color-text-secondary); flex-shrink:0; margin-top:1px;"></i>
+        <span>Credentials are passed straight to Splunk and never persisted by Splunky. Your session ends when you sign out or close the tab.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= TIMELINE + CALL CHAIN ============= -->
+  <p class="page-label">State 3 · Timeline + Call chain views</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo"><div class="logo-mark">S</div><span style="font-weight: 500; font-size: 14px;">Splunky</span></div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="t-strip">
+      <span style="display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="ti ti-search" style="font-size:14px;"></i>NullPointerException in CheckoutService · Last 1h · 423 logs</span>
+      <button class="meta-btn"><i class="ti ti-edit" style="font-size:13px"></i>Edit</button>
+    </div>
+    <div class="t-section">
+      <div class="t-toolbar">
+        <div class="t-segmented">
+          <button class="t-seg-btn"><i class="ti ti-list" style="font-size:13px"></i>List</button>
+          <button class="t-seg-btn active"><i class="ti ti-chart-histogram" style="font-size:13px"></i>Timeline</button>
+          <button class="t-seg-btn"><i class="ti ti-affiliate" style="font-size:13px"></i>Call chain</button>
+        </div>
+        <button class="meta-btn"><i class="ti ti-external-link" style="font-size:13px"></i>Open in Splunk</button>
+      </div>
+
+      <div class="t-ai-hint">
+        <i class="ti ti-sparkles" style="font-size:14px; flex-shrink:0; margin-top:1px;"></i>
+        <span>Suggested view · 3 services participate in this incident across a 2-minute window. The checkout-svc error spike lines up exactly with db-primary pool saturation.</span>
+      </div>
+
+      <div class="t-card">
+        <div class="t-card-head">
+          <p class="t-card-title">Timeline</p>
+          <span style="font-size: 11px; color: var(--color-text-tertiary);">14:17:30 → 14:19:30 UTC · 4 services</span>
+        </div>
+        <svg viewBox="0 0 680 210" width="100%" style="display:block; max-width:100%;">
+          <line x1="242" y1="22" x2="242" y2="138" stroke="rgba(31,31,29,0.06)" stroke-width="0.5"/>
+          <line x1="375" y1="22" x2="375" y2="138" stroke="rgba(31,31,29,0.06)" stroke-width="0.5"/>
+          <line x1="508" y1="22" x2="508" y2="138" stroke="rgba(31,31,29,0.06)" stroke-width="0.5"/>
+          <line x1="242" y1="22" x2="242" y2="138" stroke="#A32D2D" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="242" y="14" text-anchor="middle" font-size="10" fill="#A32D2D" font-weight="500">14:18:00 · incident start</text>
+
+          <text x="100" y="38" text-anchor="end" font-size="11" fill="#5F5E5A" font-family="ui-monospace, monospace">api-gateway</text>
+          <rect x="110" y="28" width="530" height="14" fill="rgba(31,31,29,0.04)" rx="2"/>
+          <g fill="#888780">
+            <rect x="135" y="30" width="2" height="10" rx="1"/><rect x="175" y="30" width="2" height="10" rx="1"/><rect x="215" y="30" width="2" height="10" rx="1"/><rect x="255" y="30" width="2" height="10" rx="1"/><rect x="295" y="30" width="2" height="10" rx="1"/><rect x="335" y="30" width="2" height="10" rx="1"/><rect x="375" y="30" width="2" height="10" rx="1"/><rect x="415" y="30" width="2" height="10" rx="1"/><rect x="455" y="30" width="2" height="10" rx="1"/><rect x="495" y="30" width="2" height="10" rx="1"/><rect x="535" y="30" width="2" height="10" rx="1"/><rect x="575" y="30" width="2" height="10" rx="1"/><rect x="615" y="30" width="2" height="10" rx="1"/>
+          </g>
+
+          <text x="100" y="68" text-anchor="end" font-size="11" fill="#5F5E5A" font-family="ui-monospace, monospace">checkout-svc</text>
+          <rect x="110" y="58" width="530" height="14" fill="rgba(31,31,29,0.04)" rx="2"/>
+          <rect x="180" y="60" width="2" height="10" rx="1" fill="#888780"/>
+          <g fill="#E24B4A">
+            <rect x="245" y="60" width="2" height="10" rx="1"/><rect x="252" y="60" width="2" height="10" rx="1"/><rect x="261" y="60" width="2" height="10" rx="1"/><rect x="270" y="60" width="2" height="10" rx="1"/><rect x="280" y="60" width="2" height="10" rx="1"/><rect x="295" y="60" width="2" height="10" rx="1"/><rect x="312" y="60" width="2" height="10" rx="1"/><rect x="328" y="60" width="2" height="10" rx="1"/><rect x="345" y="60" width="2" height="10" rx="1"/><rect x="365" y="60" width="2" height="10" rx="1"/>
+          </g>
+          <text x="555" y="69" font-size="10" fill="#791F1F" text-anchor="end">312 errors in 90s</text>
+
+          <text x="100" y="98" text-anchor="end" font-size="11" fill="#5F5E5A" font-family="ui-monospace, monospace">payment-svc</text>
+          <rect x="110" y="88" width="530" height="14" fill="rgba(31,31,29,0.04)" rx="2"/>
+          <g fill="#EF9F27">
+            <rect x="262" y="90" width="2" height="10" rx="1"/><rect x="285" y="90" width="2" height="10" rx="1"/><rect x="310" y="90" width="2" height="10" rx="1"/><rect x="335" y="90" width="2" height="10" rx="1"/><rect x="365" y="90" width="2" height="10" rx="1"/><rect x="395" y="90" width="2" height="10" rx="1"/>
+          </g>
+          <text x="555" y="99" font-size="10" fill="#854F0B" text-anchor="end">28 warns · upstream 502</text>
+
+          <text x="100" y="128" text-anchor="end" font-size="11" fill="#5F5E5A" font-family="ui-monospace, monospace">db-primary</text>
+          <rect x="110" y="118" width="530" height="14" fill="rgba(31,31,29,0.04)" rx="2"/>
+          <rect x="242" y="120" width="278" height="10" fill="#F09595" rx="2"/>
+          <text x="381" y="129" font-size="9" fill="#4B1428" text-anchor="middle" font-weight="500">pool saturated · 100/100 · 12 min</text>
+
+          <line x1="110" y1="150" x2="640" y2="150" stroke="rgba(31,31,29,0.15)" stroke-width="0.5"/>
+          <text x="110" y="166" font-size="10" fill="#888780">14:17:30</text>
+          <text x="242" y="166" font-size="10" fill="#888780" text-anchor="middle">14:18:00</text>
+          <text x="375" y="166" font-size="10" fill="#888780" text-anchor="middle">14:18:30</text>
+          <text x="508" y="166" font-size="10" fill="#888780" text-anchor="middle">14:19:00</text>
+          <text x="640" y="166" font-size="10" fill="#888780" text-anchor="end">14:19:30</text>
+
+          <g transform="translate(110, 188)">
+            <rect x="0" y="0" width="8" height="8" fill="#888780" rx="1"/><text x="14" y="8" font-size="10" fill="#5F5E5A">info</text>
+            <rect x="50" y="0" width="8" height="8" fill="#EF9F27" rx="1"/><text x="64" y="8" font-size="10" fill="#5F5E5A">warn</text>
+            <rect x="100" y="0" width="8" height="8" fill="#E24B4A" rx="1"/><text x="114" y="8" font-size="10" fill="#5F5E5A">error</text>
+            <rect x="150" y="0" width="14" height="8" fill="#F09595" rx="1"/><text x="170" y="8" font-size="10" fill="#5F5E5A">sustained issue</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="t-card">
+        <div class="t-card-head">
+          <p class="t-card-title">Call chain</p>
+          <span style="font-size: 11px; color: var(--color-text-tertiary); font-family: var(--font-mono);">trace · ab12c8f9...d3e</span>
+        </div>
+        <p class="t-card-sub">A representative failing request. 87% of error traces follow this same path.</p>
+        <svg viewBox="0 0 680 130" width="100%" style="display:block; max-width:100%;">
+          <defs>
+            <marker id="x-arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#888780"/></marker>
+            <marker id="x-arr-r" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#A32D2D"/></marker>
+          </defs>
+          <rect x="20" y="30" width="110" height="40" rx="6" fill="#E6F1FB" stroke="#85B7EB" stroke-width="0.5"/>
+          <text x="75" y="48" text-anchor="middle" font-size="11" fill="#0C447C" font-family="ui-monospace, monospace">api-gateway</text>
+          <text x="75" y="62" text-anchor="middle" font-size="9" fill="#185FA5">200 · 4ms</text>
+          <line x1="130" y1="50" x2="170" y2="50" stroke="#888780" stroke-width="1" marker-end="url(#x-arr)"/>
+          <rect x="170" y="30" width="120" height="40" rx="6" fill="#FCEBEB" stroke="#F09595" stroke-width="0.5"/>
+          <text x="230" y="48" text-anchor="middle" font-size="11" fill="#791F1F" font-family="ui-monospace, monospace">checkout-svc</text>
+          <text x="230" y="62" text-anchor="middle" font-size="9" fill="#A32D2D">500 · 30,012ms</text>
+          <line x1="290" y1="50" x2="330" y2="50" stroke="#888780" stroke-width="1" marker-end="url(#x-arr)"/>
+          <rect x="330" y="30" width="100" height="40" rx="6" fill="#FCEBEB" stroke="#F09595" stroke-width="0.5"/>
+          <text x="380" y="48" text-anchor="middle" font-size="11" fill="#791F1F" font-family="ui-monospace, monospace">order-repo</text>
+          <text x="380" y="62" text-anchor="middle" font-size="9" fill="#A32D2D">timeout</text>
+          <line x1="430" y1="50" x2="470" y2="50" stroke="#A32D2D" stroke-width="1.2" marker-end="url(#x-arr-r)"/>
+          <text x="450" y="42" text-anchor="middle" font-size="9" fill="#A32D2D">wait 30s</text>
+          <rect x="470" y="30" width="140" height="40" rx="6" fill="#F09595" stroke="#A32D2D" stroke-width="0.5"/>
+          <text x="540" y="48" text-anchor="middle" font-size="11" fill="#4B1428" font-family="ui-monospace, monospace">db pool · prod-rw</text>
+          <text x="540" y="62" text-anchor="middle" font-size="9" fill="#4B1428" font-weight="500">100/100 connections</text>
+          <path d="M230,70 L230,95" stroke="#888780" stroke-width="1" stroke-dasharray="3,2" fill="none"/>
+          <line x1="230" y1="95" x2="270" y2="95" stroke="#888780" stroke-width="1" marker-end="url(#x-arr)"/>
+          <text x="195" y="99" text-anchor="end" font-size="9" fill="#888780">retry 1/3</text>
+          <rect x="270" y="84" width="120" height="22" rx="4" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.5"/>
+          <text x="330" y="99" text-anchor="middle" font-size="10" fill="#854F0B" font-family="ui-monospace, monospace">payment-svc · 502</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= SERVICE HEATMAP ============= -->
+  <p class="page-label">State 3b · Service heatmap view</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo"><div class="logo-mark">S</div><span style="font-weight: 500; font-size: 14px;">Splunky</span></div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="t-strip">
+      <span style="display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="ti ti-search" style="font-size:14px;"></i>NullPointerException in CheckoutService · Last 1h · 423 logs</span>
+      <button class="meta-btn"><i class="ti ti-edit" style="font-size:13px"></i>Edit</button>
+    </div>
+    <div class="t-section">
+      <div class="t-toolbar">
+        <div class="t-segmented">
+          <button class="t-seg-btn"><i class="ti ti-list" style="font-size:13px"></i>List</button>
+          <button class="t-seg-btn"><i class="ti ti-chart-histogram" style="font-size:13px"></i>Timeline</button>
+          <button class="t-seg-btn active"><i class="ti ti-flame" style="font-size:13px"></i>Service heatmap</button>
+          <button class="t-seg-btn" style="color: var(--color-text-tertiary);"><i class="ti ti-affiliate" style="font-size:13px"></i>Call chain<span style="width: 6px; height: 6px; background: #EF9F27; border-radius: 50%; display: inline-block;"></span></button>
+        </div>
+        <button class="meta-btn"><i class="ti ti-external-link" style="font-size:13px"></i>Open in Splunk</button>
+      </div>
+      <div class="t-ai-hint">
+        <i class="ti ti-sparkles" style="font-size:14px; flex-shrink:0; margin-top:1px;"></i>
+        <span>Suggested view · checkout-svc accounts for 78% of all errors. db-primary is the secondary hotspot — likely the upstream cause.</span>
+      </div>
+      <div class="t-card">
+        <div class="t-card-head">
+          <p class="t-card-title">Services by error count</p>
+          <span style="font-size: 11px; color: var(--color-text-tertiary);">5 services · sorted by errors</span>
+        </div>
+        <p class="t-card-sub">Bar length scales to the highest error count. Sparkline shows event density across the 1h window.</p>
+
+        <div style="display: grid; grid-template-columns: 110px 1fr 130px 56px; gap: 14px; padding: 0 0 8px; font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <span>Service</span><span>Errors</span><span style="text-align: right;">Count</span><span style="text-align: center;">Trend</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 110px 1fr 130px 56px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <span style="font-size: 12px; font-family: var(--font-mono);">checkout-svc</span>
+          <div style="height: 14px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: 100%; background: #E24B4A;"></div></div>
+          <div style="text-align: right; line-height: 1.3;"><span style="font-size: 15px; font-weight: 500; color: #791F1F; font-family: var(--font-mono);">312</span><span style="font-size: 11px; color: var(--color-text-tertiary); display: block; margin-top: 1px; font-family: var(--font-mono);">+34 warn · +18 info</span></div>
+          <svg viewBox="0 0 46 16" width="46" height="16"><rect x="0" y="14" width="4" height="2" fill="#E24B4A" rx="1"/><rect x="6" y="14" width="4" height="2" fill="#E24B4A" rx="1"/><rect x="12" y="13" width="4" height="3" fill="#E24B4A" rx="1"/><rect x="18" y="6" width="4" height="10" fill="#E24B4A" rx="1"/><rect x="24" y="0" width="4" height="16" fill="#E24B4A" rx="1"/><rect x="30" y="3" width="4" height="13" fill="#E24B4A" rx="1"/><rect x="36" y="11" width="4" height="5" fill="#E24B4A" rx="1"/><rect x="42" y="14" width="4" height="2" fill="#E24B4A" rx="1"/></svg>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 110px 1fr 130px 56px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <span style="font-size: 12px; font-family: var(--font-mono);">db-primary</span>
+          <div style="height: 14px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: 21.5%; background: #E24B4A;"></div></div>
+          <div style="text-align: right; line-height: 1.3;"><span style="font-size: 15px; font-weight: 500; color: #791F1F; font-family: var(--font-mono);">67</span><span style="font-size: 11px; color: var(--color-text-tertiary); display: block; margin-top: 1px; font-family: var(--font-mono);">+4 warn · +12 info</span></div>
+          <svg viewBox="0 0 46 16" width="46" height="16"><rect x="0" y="14" width="4" height="2" fill="#E24B4A" rx="1"/><rect x="6" y="14" width="4" height="2" fill="#E24B4A" rx="1"/><rect x="12" y="13" width="4" height="3" fill="#E24B4A" rx="1"/><rect x="18" y="3" width="4" height="13" fill="#E24B4A" rx="1"/><rect x="24" y="2" width="4" height="14" fill="#E24B4A" rx="1"/><rect x="30" y="3" width="4" height="13" fill="#E24B4A" rx="1"/><rect x="36" y="5" width="4" height="11" fill="#E24B4A" rx="1"/><rect x="42" y="14" width="4" height="2" fill="#E24B4A" rx="1"/></svg>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 110px 1fr 130px 56px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <span style="font-size: 12px; font-family: var(--font-mono);">payment-svc</span>
+          <div style="height: 14px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: 5.8%; background: #E24B4A;"></div></div>
+          <div style="text-align: right; line-height: 1.3;"><span style="font-size: 15px; font-weight: 500; color: #791F1F; font-family: var(--font-mono);">18</span><span style="font-size: 11px; color: var(--color-text-tertiary); display: block; margin-top: 1px; font-family: var(--font-mono);">+28 warn · +45 info</span></div>
+          <svg viewBox="0 0 46 16" width="46" height="16"><rect x="0" y="14" width="4" height="2" fill="#EF9F27" rx="1"/><rect x="6" y="14" width="4" height="2" fill="#EF9F27" rx="1"/><rect x="12" y="13" width="4" height="3" fill="#EF9F27" rx="1"/><rect x="18" y="11" width="4" height="5" fill="#EF9F27" rx="1"/><rect x="24" y="5" width="4" height="11" fill="#EF9F27" rx="1"/><rect x="30" y="9" width="4" height="7" fill="#EF9F27" rx="1"/><rect x="36" y="12" width="4" height="4" fill="#EF9F27" rx="1"/><rect x="42" y="14" width="4" height="2" fill="#EF9F27" rx="1"/></svg>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 110px 1fr 130px 56px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <span style="font-size: 12px; font-family: var(--font-mono);">order-svc</span>
+          <div style="height: 14px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: 1.9%; min-width: 3px; background: #E24B4A;"></div></div>
+          <div style="text-align: right; line-height: 1.3;"><span style="font-size: 15px; font-weight: 500; color: #791F1F; font-family: var(--font-mono);">6</span><span style="font-size: 11px; color: var(--color-text-tertiary); display: block; margin-top: 1px; font-family: var(--font-mono);">+4 warn · +24 info</span></div>
+          <svg viewBox="0 0 46 16" width="46" height="16"><rect x="0" y="14" width="4" height="2" fill="#888780" rx="1"/><rect x="6" y="13" width="4" height="3" fill="#888780" rx="1"/><rect x="12" y="14" width="4" height="2" fill="#888780" rx="1"/><rect x="18" y="14" width="4" height="2" fill="#888780" rx="1"/><rect x="24" y="13" width="4" height="3" fill="#888780" rx="1"/><rect x="30" y="14" width="4" height="2" fill="#888780" rx="1"/><rect x="36" y="14" width="4" height="2" fill="#888780" rx="1"/><rect x="42" y="14" width="4" height="2" fill="#888780" rx="1"/></svg>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 110px 1fr 130px 56px; gap: 14px; align-items: center; padding: 11px 0;">
+          <span style="font-size: 12px; font-family: var(--font-mono);">api-gateway</span>
+          <div style="height: 14px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: 1%; min-width: 3px; background: #E24B4A;"></div></div>
+          <div style="text-align: right; line-height: 1.3;"><span style="font-size: 15px; font-weight: 500; color: var(--color-text-tertiary); font-family: var(--font-mono);">3</span><span style="font-size: 11px; color: var(--color-text-tertiary); display: block; margin-top: 1px; font-family: var(--font-mono);">+2 warn · +142 info</span></div>
+          <svg viewBox="0 0 46 16" width="46" height="16"><rect x="0" y="11" width="4" height="5" fill="#888780" rx="1"/><rect x="6" y="10" width="4" height="6" fill="#888780" rx="1"/><rect x="12" y="11" width="4" height="5" fill="#888780" rx="1"/><rect x="18" y="10" width="4" height="6" fill="#888780" rx="1"/><rect x="24" y="11" width="4" height="5" fill="#888780" rx="1"/><rect x="30" y="10" width="4" height="6" fill="#888780" rx="1"/><rect x="36" y="11" width="4" height="5" fill="#888780" rx="1"/><rect x="42" y="10" width="4" height="6" fill="#888780" rx="1"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= SPL TRANSPARENCY ============= -->
+  <p class="page-label">State 5 · SPL transparency panel</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo"><div class="logo-mark">S</div><span style="font-weight: 500; font-size: 14px;">Splunky</span></div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="t-strip">
+      <span style="display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="ti ti-search" style="font-size:14px;"></i>NullPointerException in CheckoutService · Last 1h · 423 logs</span>
+      <button class="meta-btn"><i class="ti ti-edit" style="font-size:13px"></i>Edit</button>
+    </div>
+    <div class="t-section">
+      <div class="s-card">
+        <div class="s-card-head">
+          <p class="s-card-title"><i class="ti ti-code" style="font-size:14px; color: var(--color-text-secondary);"></i>SPL query Splunky ran<span style="color: var(--color-text-tertiary); font-weight: 400; font-size: 12px;"> · how I asked Splunk</span></p>
+          <span class="s-card-sub">2.4s · 423 results</span>
+        </div>
+<pre class="s-pre"><span class="s-kw">index</span>=prod_app <span class="s-kw">sourcetype</span>=java
+  <span class="s-kw">earliest</span>=<span class="s-num">-1h@h</span> <span class="s-kw">latest</span>=<span class="s-num">now</span>
+<span class="s-pipe">|</span> <span class="s-kw">where</span> service <span class="s-kw">IN</span> (<span class="s-str">"checkout-svc"</span>, <span class="s-str">"payment-svc"</span>, <span class="s-str">"order-svc"</span>)
+<span class="s-pipe">|</span> <span class="s-kw">search</span> <span class="s-str">"NullPointerException"</span> <span class="s-kw">OR</span> error_code=<span class="s-num">500</span>
+<span class="s-pipe">|</span> <span class="s-kw">head</span> <span class="s-num">500</span>
+<span class="s-pipe">|</span> <span class="s-kw">sort</span> - _time</pre>
+        <div class="s-anno">
+          <p class="s-anno-h">Why this query</p>
+          <div class="s-anno-item"><span class="s-clause">earliest=-1h@h</span><span>Mapped from your "last 1 hour" picker. Snapped to the hour boundary so Splunk's cache can serve repeated queries faster.</span></div>
+          <div class="s-anno-item"><span class="s-clause">service IN (…)</span><span>Inferred from your stack trace plus checkout-svc's known callers in PROD1. If you wanted only checkout-svc, edit and re-run.</span></div>
+          <div class="s-anno-item"><span class="s-clause">"NullPointerException"</span><span>Pulled directly from your input.</span></div>
+          <div class="s-anno-item"><span class="s-clause">head 500</span><span>Splunky's hard cap, applied last so you still get the most recent matches. Narrow the time range if 500 isn't enough.</span></div>
+        </div>
+        <div class="s-foot">
+          <span class="s-foot-left"><i class="ti ti-info-circle" style="font-size:12px"></i>Splunky used predefined templates for safety. No raw user input was injected.</span>
+          <div class="s-foot-actions">
+            <button class="meta-btn"><i class="ti ti-copy" style="font-size:13px"></i>Copy SPL</button>
+            <button class="meta-btn"><i class="ti ti-external-link" style="font-size:13px"></i>Open in Splunk</button>
+            <button class="s-cta-mini"><i class="ti ti-edit" style="font-size:12px"></i>Edit & re-run</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= ERROR STATES ============= -->
+  <p class="page-label">State 6 · Four error states</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo"><div class="logo-mark">S</div><span style="font-weight: 500; font-size: 14px;">Splunky</span></div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="t-strip">
+      <span style="display: inline-flex; align-items: center; gap: 8px;"><i class="ti ti-search" style="font-size:14px;"></i>NullPointerException in CheckoutService · Last 1h</span>
+    </div>
+    <div class="t-section">
+      <p class="e-section-label">Each card replaces the AI summary block when something goes wrong</p>
+      <div class="e-grid">
+
+        <div class="e-card">
+          <div class="e-icon e-i-warn"><i class="ti ti-shield-lock"></i></div>
+          <p class="e-title">Your Splunk session expired</p>
+          <p class="e-body">We couldn't authenticate against PROD1. Sign in again to continue — your query is saved and will run automatically once you're back.</p>
+          <div class="e-actions">
+            <button class="e-cta">Sign in to PROD1</button>
+            <button class="e-btn">Switch env</button>
+          </div>
+        </div>
+
+        <div class="e-card">
+          <div class="e-icon e-i-warn"><i class="ti ti-clock-exclamation"></i></div>
+          <p class="e-title">Splunk query timed out</p>
+          <p class="e-body">The query ran for more than 30 seconds and was cancelled. Common causes: time range too wide, too many indexes, or the cluster is under peak load.</p>
+          <p class="e-ctx">earliest=-7d@d · 4 indexes · ~80M events scanned</p>
+          <div class="e-actions">
+            <button class="e-cta">Narrow to last 15 min</button>
+            <button class="e-btn">Retry</button>
+          </div>
+        </div>
+
+        <div class="e-card">
+          <div class="e-icon e-i-info"><i class="ti ti-message-question"></i></div>
+          <p class="e-title">Need a bit more to go on</p>
+          <p class="e-body">I couldn't tell which service or error to look for. Try pasting a stack trace, a request_id, or naming the service you're investigating.</p>
+          <p class="e-ctx">Your input · "something is broken"</p>
+          <div class="e-actions">
+            <button class="e-cta">Edit query</button>
+            <button class="e-btn">See examples</button>
+          </div>
+        </div>
+
+        <div class="e-card">
+          <div class="e-icon e-i-neutral"><i class="ti ti-search-off"></i></div>
+          <p class="e-title">Splunk returned 0 logs</p>
+          <p class="e-body">Nothing matched on PROD1 in the last 1 hour. The window may be too narrow, the correlation ID may be from another env, or the service was silent.</p>
+          <div class="e-actions">
+            <button class="e-cta">Widen to last 6h</button>
+            <button class="e-btn">Try DEV</button>
+            <button class="e-btn">Edit query</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= ASK DRAWER ============= -->
+  <p class="page-label">State 4 · Ask side drawer (docked right)</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo"><div class="logo-mark">S</div><span style="font-weight: 500; font-size: 14px;">Splunky</span></div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="d-split">
+      <div class="d-peek">
+        <p class="d-peek-label">Main results · dimmed</p>
+        <div class="d-skeleton-card">
+          <div style="height: 6px; background: #FAC775; width: 70px; border-radius: 2px; margin-bottom: 8px;"></div>
+          <div class="d-sk-line"></div><div class="d-sk-line" style="width: 80%;"></div><div class="d-sk-line" style="width: 60%;"></div>
+        </div>
+        <div class="d-skeleton-card" style="padding: 6px 8px;">
+          <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+            <div style="width: 28px; height: 4px; background: var(--color-background-secondary); border-radius: 1px;"></div>
+            <div style="height: 5px; background: rgba(31,31,29,0.04); flex: 1; border-radius: 1px; position: relative;">
+              <div style="position: absolute; left: 30%; width: 1px; height: 100%; background: #888780;"></div>
+              <div style="position: absolute; left: 50%; width: 1px; height: 100%; background: #888780;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+            <div style="width: 28px; height: 4px; background: var(--color-background-secondary); border-radius: 1px;"></div>
+            <div style="height: 5px; background: rgba(31,31,29,0.04); flex: 1; border-radius: 1px; position: relative;">
+              <div style="position: absolute; left: 35%; width: 28%; height: 100%; background: #E24B4A; border-radius: 1px;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+            <div style="width: 28px; height: 4px; background: var(--color-background-secondary); border-radius: 1px;"></div>
+            <div style="height: 5px; background: rgba(31,31,29,0.04); flex: 1; border-radius: 1px; position: relative;">
+              <div style="position: absolute; left: 38%; width: 18%; height: 100%; background: #EF9F27; border-radius: 1px;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <div style="width: 28px; height: 4px; background: var(--color-background-secondary); border-radius: 1px;"></div>
+            <div style="height: 5px; background: rgba(31,31,29,0.04); flex: 1; border-radius: 1px; position: relative;">
+              <div style="position: absolute; left: 35%; width: 50%; height: 100%; background: #F09595; border-radius: 1px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="d-skeleton-card">
+          <div class="d-sk-line" style="width: 40%;"></div>
+          <div class="d-sk-line"></div><div class="d-sk-line" style="width: 90%;"></div><div class="d-sk-line" style="width: 75%;"></div>
+        </div>
+      </div>
+      <div class="d-drawer">
+        <div class="d-drawer-head">
+          <div style="min-width: 0; flex: 1;">
+            <p class="d-drawer-title">Ask Splunky</p>
+            <p class="d-drawer-context">Investigating · NullPointerException in CheckoutService</p>
+          </div>
+          <button class="d-close-btn" aria-label="Close drawer"><i class="ti ti-x" style="font-size: 14px;"></i></button>
+        </div>
+        <div class="d-conv">
+          <div class="d-msg-user">Show me a timeline of the spike</div>
+          <div class="d-msg-bot">
+            <div class="d-meta-tag d-meta-cached"><i class="ti ti-database" style="font-size:10px;"></i>Answered from current 423 logs</div>
+            <p>Errors clustered between 14:18:00 and 14:18:32 UTC. Pre-incident: 1 error in 90 seconds. During the spike: ~34 errors in 32 seconds. I've switched the main view to <span class="d-link">Timeline ↗</span></p>
+          </div>
+          <div class="d-msg-user">What about errors over the last 6 hours?</div>
+          <div class="d-msg-bot">
+            <div class="d-meta-tag d-meta-requery"><i class="ti ti-refresh" style="font-size:10px;"></i>Re-queried Splunk · 1.8s · 612 new logs</div>
+            <p>Found 612 errors over the 6h window — same root cause but with a smaller spike at 12:04 UTC (47 errors). The 14:18 incident is still the dominant event.</p>
+            <p style="font-size: 12px; color: var(--color-text-secondary);"><i class="ti ti-arrow-up-right" style="font-size:11px;"></i> Main view updated · time range now 6h</p>
+          </div>
+        </div>
+        <div class="d-input-wrap">
+          <div class="d-input-row">
+            <i class="ti ti-message-circle" style="font-size: 14px; color: var(--color-text-tertiary);"></i>
+            <input style="flex: 1; border: none; background: transparent; outline: none; font-size: 13px; height: 28px;" placeholder="Ask anything about this query..."/>
+            <button class="d-cta-mini">Ask</button>
+          </div>
+          <p class="d-input-hint">Splunky decides whether to answer from the current 423 logs or re-query Splunk.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splunky · v1 UI mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f4ee;
+    --color-background-tertiary: #faf9f5;
+    --color-background-info: #e6f1fb;
+    --color-text-primary: #1f1f1d;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-info: #0c447c;
+    --color-border-tertiary: rgba(31, 31, 29, 0.15);
+    --color-border-secondary: rgba(31, 31, 29, 0.30);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  html, body {
+    background: #efeee8;
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  .page-label {
+    font-size: 12px;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 32px 0 10px;
+    font-weight: 500;
+  }
+  .page-label:first-child { margin-top: 0; }
+  button {
+    font-family: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  button:hover { background: var(--color-background-secondary); }
+  button:active { transform: scale(0.98); }
+  textarea, input { font-family: inherit; color: inherit; }
+
+  /* shared mockup styles */
+  .frame { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-mark { width: 22px; height: 22px; border-radius: 6px; background: #185FA5; color: white; font-size: 12px; display: grid; place-items: center; font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); padding: 4px 10px; background: var(--color-background-secondary); border-radius: 999px; }
+  .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--color-background-info); color: var(--color-text-info); font-size: 11px; font-weight: 500; display: grid; place-items: center; }
+  .meta-btn { font-size: 12px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; }
+  .cta { background: #185FA5; color: #fff; border: none; padding: 8px 14px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .cta:hover { background: #134d86; }
+  .cta-mini { background: #185FA5; color: #fff; border: none; padding: 6px 12px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); }
+
+  /* state 1 */
+  .stage-empty { padding: 36px 28px 28px; background: var(--color-background-tertiary); }
+  .h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; text-align: center; }
+  .sub { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 20px; text-align: center; }
+  .input-row { padding: 8px 8px 8px 12px; border-top: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hint { margin-top: 18px; padding: 10px 12px; background: var(--color-background-info); border-radius: var(--border-radius-md); display: flex; gap: 8px; font-size: 12px; color: var(--color-text-info); line-height: 1.5; }
+
+  /* state 2 */
+  .strip { padding: 10px 18px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .strip-text { font-size: 13px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .section { padding: 16px 18px; }
+  .ai-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 18px 20px; }
+  .ai-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; padding: 4px 10px; background: #FAEEDA; color: #854F0B; border-radius: 999px; }
+  .find { display: flex; gap: 10px; padding: 10px 0; border-top: 0.5px solid var(--color-border-tertiary); font-size: 13px; line-height: 1.55; }
+  .find:first-of-type { border-top: none; }
+  .meta-row { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; margin-top: 8px; border-top: 0.5px solid var(--color-border-tertiary); font-size: 11px; color: var(--color-text-tertiary); }
+  .followup { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 6px 6px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+  .section-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+  .section-title h2 { font-size: 14px; font-weight: 500; margin: 0; }
+  .log-row { display: grid; grid-template-columns: 100px 64px 110px 1fr 18px; gap: 12px; padding: 10px 14px; font-size: 12px; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: center; }
+  .log-row:last-child { border-bottom: none; }
+  .log-time, .log-svc, .log-msg { font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-time { color: var(--color-text-tertiary); }
+  .log-svc { color: var(--color-text-secondary); }
+  .lvl { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 4px; text-align: center; font-family: var(--font-mono); }
+  .lvl-err { background: #FCEBEB; color: #791F1F; }
+  .lvl-warn { background: #FAEEDA; color: #854F0B; }
+  .lvl-info { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .pager { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 12px; color: var(--color-text-secondary); border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .code { background: var(--color-background-secondary); padding: 1px 5px; border-radius: 3px; font-size: 12px; font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="page-label">State 1 · Empty / Query input</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo">
+        <div class="logo-mark">S</div>
+        <span style="font-weight: 500; font-size: 14px;">Splunky</span>
+        <span style="font-size: 12px; color: var(--color-text-tertiary);">· AI log assistant</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>splunk · prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="stage-empty">
+      <p class="h1">What should we look into?</p>
+      <p class="sub">Paste an error, a correlation ID, a Splunk link, or just describe it.</p>
+      <div class="card">
+        <textarea placeholder="e.g. NullPointerException in CheckoutService at 14:32 UTC, request_id=7f3a... — or paste a Splunk URL" style="width:100%; min-height:96px; border:none; padding:14px; resize:none; font-size:14px; background:transparent; outline:none; box-sizing:border-box;"></textarea>
+        <div class="input-row">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button class="meta-btn"><i class="ti ti-clock"></i>Last 1 hour<i class="ti ti-chevron-down" style="font-size:12px"></i></button>
+            <button class="meta-btn"><i class="ti ti-server"></i>All indexes</button>
+            <button class="meta-btn" style="color: var(--color-text-tertiary);" aria-label="Advanced filters"><i class="ti ti-adjustments"></i></button>
+          </div>
+          <button class="cta">Analyze<i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+      <p style="font-size:11px; color: var(--color-text-tertiary); margin: 16px 0 8px;">Or start with a template</p>
+      <div class="chips">
+        <button class="meta-btn"><i class="ti ti-bug"></i>Investigate a stack trace</button>
+        <button class="meta-btn"><i class="ti ti-fingerprint"></i>Trace a correlation ID</button>
+        <button class="meta-btn"><i class="ti ti-link"></i>Open a Splunk URL</button>
+        <button class="meta-btn"><i class="ti ti-message"></i>Ask in plain English</button>
+      </div>
+      <div class="hint">
+        <i class="ti ti-info-circle" style="font-size:14px; flex-shrink:0; margin-top:1px;"></i>
+        <span>Tighter time windows return clearer answers. Splunky retrieves up to 500 log lines per query — narrow the range if you expect more.</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="page-label">State 2 · Results · AI summary + raw logs</p>
+  <div class="frame">
+    <div class="bar">
+      <div class="logo">
+        <div class="logo-mark">S</div>
+        <span style="font-weight: 500; font-size: 14px;">Splunky</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="pill"><span class="dot-ok"></span>prod-cluster</span>
+        <div class="avatar">VZ</div>
+      </div>
+    </div>
+    <div class="strip">
+      <div class="strip-text">
+        <i class="ti ti-search" style="font-size:14px; flex-shrink:0;"></i>
+        <span style="overflow:hidden; text-overflow: ellipsis; white-space: nowrap;">NullPointerException in CheckoutService · Last 1h · 423 logs · 2.4s</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-shrink: 0;">
+        <button class="meta-btn" aria-label="Refresh"><i class="ti ti-refresh"></i></button>
+        <button class="meta-btn"><i class="ti ti-edit"></i>Edit query</button>
+      </div>
+    </div>
+
+    <div class="section" style="background: var(--color-background-tertiary);">
+      <div class="ai-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <span class="ai-badge"><i class="ti ti-sparkles" style="font-size:12px"></i>Likely cause identified</span>
+          <span style="font-size: 11px; color: var(--color-text-tertiary);">Confidence · high</span>
+        </div>
+        <p style="font-size: 16px; font-weight: 500; margin: 0 0 14px; line-height: 1.4;">Checkout service exhausted its database connection pool at 14:18 UTC.</p>
+
+        <div class="find">
+          <i class="ti ti-target" style="font-size:14px; color:#A32D2D; margin-top:2px; flex-shrink:0;"></i>
+          <span>87% of errors trace to <span class="code">checkout-svc · pod 7d4a</span> after the 14:18 deployment.</span>
+        </div>
+        <div class="find">
+          <i class="ti ti-chart-bar" style="font-size:14px; color: var(--color-text-secondary); margin-top:2px; flex-shrink:0;"></i>
+          <span>DB pool stayed at 100/100 for ~12 min; new requests timed out at the wait queue.</span>
+        </div>
+        <div class="find">
+          <i class="ti ti-users" style="font-size:14px; color: var(--color-text-secondary); margin-top:2px; flex-shrink:0;"></i>
+          <span>Around 340 user sessions hit the error before the pool recovered at 14:30 UTC.</span>
+        </div>
+        <div class="find">
+          <i class="ti ti-bulb" style="font-size:14px; color: var(--color-text-secondary); margin-top:2px; flex-shrink:0;"></i>
+          <span>Try next: inspect <span class="code">7d4a</span> for a long-held transaction or a missing connection close.</span>
+        </div>
+
+        <div class="meta-row">
+          <span>From 423 lines · 8 services · 2 indexes</span>
+          <span>Splunky · 12s ago</span>
+        </div>
+
+        <div class="followup">
+          <i class="ti ti-message-circle" style="font-size: 14px; color: var(--color-text-tertiary); flex-shrink: 0;"></i>
+          <input placeholder="Ask a follow-up — e.g. show a timeline of the spike" style="flex:1; border:none; background: transparent; outline: none; font-size: 13px; height: 30px;"/>
+          <button class="cta-mini">Ask</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" style="padding-top: 0;">
+      <div class="section-title">
+        <h2>Raw logs</h2>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button class="meta-btn"><i class="ti ti-filter"></i>Errors only</button>
+          <button class="meta-btn"><i class="ti ti-download"></i>Export</button>
+          <button class="meta-btn"><i class="ti ti-external-link"></i>Open in Splunk</button>
+        </div>
+      </div>
+      <div class="card" style="overflow: hidden;">
+        <div class="log-row" style="background: var(--color-background-secondary); font-weight:500; color: var(--color-text-secondary);">
+          <span style="font-family: var(--font-sans);">Time</span>
+          <span style="font-family: var(--font-sans);">Level</span>
+          <span style="font-family: var(--font-sans);">Service</span>
+          <span style="font-family: var(--font-sans);">Message</span>
+          <span></span>
+        </div>
+        <div class="log-row">
+          <span class="log-time">14:18:03.221</span>
+          <span class="lvl lvl-err">ERROR</span>
+          <span class="log-svc">checkout-svc</span>
+          <span class="log-msg">NullPointerException at OrderRepository.findById(L142)</span>
+          <i class="ti ti-chevron-down" style="font-size:13px; color: var(--color-text-tertiary);"></i>
+        </div>
+        <div class="log-row">
+          <span class="log-time">14:18:04.118</span>
+          <span class="lvl lvl-err">ERROR</span>
+          <span class="log-svc">checkout-svc</span>
+          <span class="log-msg">HikariCP – connection wait timeout (30000ms) on pool prod-rw</span>
+          <i class="ti ti-chevron-down" style="font-size:13px; color: var(--color-text-tertiary);"></i>
+        </div>
+        <div class="log-row">
+          <span class="log-time">14:18:04.910</span>
+          <span class="lvl lvl-warn">WARN</span>
+          <span class="log-svc">payment-svc</span>
+          <span class="log-msg">Upstream checkout-svc returned 502 — retrying (1/3)</span>
+          <i class="ti ti-chevron-down" style="font-size:13px; color: var(--color-text-tertiary);"></i>
+        </div>
+        <div class="log-row">
+          <span class="log-time">14:18:05.003</span>
+          <span class="lvl lvl-info">INFO</span>
+          <span class="log-svc">api-gateway</span>
+          <span class="log-msg">request_id=7f3a2c routed to checkout-svc · trace_id=ab12...</span>
+          <i class="ti ti-chevron-down" style="font-size:13px; color: var(--color-text-tertiary);"></i>
+        </div>
+        <div class="log-row">
+          <span class="log-time">14:18:05.471</span>
+          <span class="lvl lvl-err">ERROR</span>
+          <span class="log-svc">checkout-svc</span>
+          <span class="log-msg">NullPointerException at OrderRepository.findById(L142)</span>
+          <i class="ti ti-chevron-down" style="font-size:13px; color: var(--color-text-tertiary);"></i>
+        </div>
+        <div class="pager">
+          <span>Showing 1–5 of 423 · capped at 500 per query</span>
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <button class="meta-btn" aria-label="Previous"><i class="ti ti-chevron-left"></i></button>
+            <span style="font-size: 12px; padding: 0 6px;">1 / 85</span>
+            <button class="meta-btn" aria-label="Next"><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
