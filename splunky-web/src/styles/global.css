@@ -44,6 +44,20 @@ a:hover {
   font-family: var(--font-mono);
 }
 
+.route-error {
+  max-width: 720px;
+  margin: var(--space-10) auto;
+  padding: var(--space-6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.route-error strong {
+  color: var(--text-primary);
+}
+
 /* Focus ring — apply to every interactive element via outline-offset trick */
 :focus-visible {
   outline: 2px solid var(--surface-info);

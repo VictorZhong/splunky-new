@@ -12,7 +12,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const env = splunkEnvironments.find((e) => e.slug === envSlug)!;
+  const env = splunkEnvironments.find((e) => e.slug === envSlug) ?? splunkEnvironments[0];
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();

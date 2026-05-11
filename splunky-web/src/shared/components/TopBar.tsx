@@ -13,8 +13,9 @@ export function TopBar({ showSubtitle = false }: TopBarProps) {
   const navigate = useNavigate();
   if (!session) return null;
 
-  const env = inferEnvFromBackend(session.env);
-  const initials = session.username
+  const username = session.username || "unknown";
+  const env = inferEnvFromBackend(session.env || "");
+  const initials = username
     .split(/[^a-z0-9]+/i)
     .filter(Boolean)
     .slice(0, 2)
@@ -45,7 +46,7 @@ export function TopBar({ showSubtitle = false }: TopBarProps) {
         <button
           type="button"
           className="avatar"
-          aria-label={`Account: ${session.username}. Click to sign out.`}
+          aria-label={`Account: ${username}. Click to sign out.`}
           onClick={onSignOut}
         >
           {initials || "?"}
@@ -57,8 +58,10 @@ export function TopBar({ showSubtitle = false }: TopBarProps) {
 
 function inferEnvFromBackend(rawEnv: string) {
   // Backend stores `DEV` / `PROD_ON_PREM` / `PROD_AWS`. Map back to slug+label.
-  if (rawEnv === "DEV") return envBySlug("dev")!;
-  if (rawEnv === "PROD_ON_PREM") return envBySlug("prod-1")!;
-  if (rawEnv === "PROD_AWS") return envBySlug("prod-2")!;
-  return { slug: rawEnv.toLowerCase(), label: rawEnv, apiKey: rawEnv, url: "" };
+  const fallback = { slug: rawEnv.toLowerCase(), label: rawEnv, apiKey: rawEnv, url: "" };
+  if (rawEnv === "DEV") return envBySlug("dev") ?? fallback;
+  if (rawEnv === "PROD_ON_PREM") return envBySlug("prod-1") ?? fallback;
+  if (rawEnv === "PROD_AWS") return envBySlug("prod-2") ?? fallback;
+  if (!rawEnv) return { slug: "unknown", label: "Unknown", apiKey: "", url: "" };
+  return fallback;
 }

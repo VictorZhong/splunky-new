@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
                 + "org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration,"
                 + "org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration"
 })
-class SplunkyServiceApplicationTest {
+class SplunkyApplicationTest {
 
     @Test
     void contextLoads() {

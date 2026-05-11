@@ -109,7 +109,7 @@ splunky/
 └── README.md                      runbook
 ```
 
-The two modules build independently — there's no parent POM and no monorepo tooling. Backend dev runs on port 8080, frontend on 5173 with a `/api` proxy.
+The two modules build and deploy independently — there's no parent POM and no monorepo tooling. Backend dev runs on port 8080, frontend on 5173 with a `/api` proxy. For PCF/static frontend deployment, `public/config.js` is copied to `dist/config.js`; set `window.__SPLUNKY_CONFIG__.apiBaseUrl` to the backend route, for example `https://<service-route>/api`.
 
 ---
 
@@ -694,6 +694,10 @@ npm run dev                   # localhost:5173, /api proxied to :8080
 npm run build                 # production bundle (~75 KB gzip JS)
 npm run lint                  # tsc --noEmit
 ```
+
+For PCF Staticfile deployment, overwrite `dist/config.js` with the backend
+route before `cf push`, then push `dist/`. `public/Staticfile` enables history
+fallback for React Router routes such as `/investigate/:id`.
 
 ### 11.3 Database
 

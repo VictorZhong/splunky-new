@@ -5,8 +5,14 @@ const SESSION_HEADER = "X-Splunky-Session-Id";
 
 interface BackendSessionResponse {
   sessionId: string;
-  user: { id: string; username: string; displayName: string; email: string | null; status: string };
-  username: string;
+  user: {
+    userId: string;
+    username: string;
+    displayName: string;
+    email: string | null;
+    status: string;
+  };
+  splunkUsername: string;
   environment: string;
   status: string;
   startedAt: string;
@@ -44,8 +50,8 @@ export async function login(input: {
   const body = (await res.json()) as BackendSessionResponse;
   sessionStore.set({
     sessionId: body.sessionId,
-    env: body.environment,
-    username: body.username,
+    env: body.environment ?? input.envApiKey,
+    username: body.splunkUsername ?? body.user?.username ?? input.username,
     expiresAt: body.expiresAt,
   });
 }

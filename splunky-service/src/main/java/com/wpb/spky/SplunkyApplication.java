@@ -8,9 +8,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 
 @SpringBootApplication
 @EnableConfigurationProperties({SplunkyProperties.class, SplunkProperties.class})
-public class SplunkyServiceApplication {
+public class SplunkyApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SplunkyServiceApplication.class, args);
+        SpringApplication.run(SplunkyApplication.class, args);
     }
 }

@@ -58,6 +58,26 @@ npm run dev
 # http://localhost:5173 — proxies /api/* to localhost:8080
 ```
 
+### 5. Deploy the frontend to PCF
+
+Build the static bundle, then set the backend route in the generated runtime
+config before pushing:
+
+```bash
+cd splunky-web
+npm run build
+cat > dist/config.js <<'EOF'
+window.__SPLUNKY_CONFIG__ = {
+  apiBaseUrl: "https://<splunky-service-route>/api"
+};
+EOF
+cf push splunky-web -p dist -b staticfile_buildpack
+```
+
+`public/Staticfile` enables React Router history fallback on PCF. The backend
+already allows CORS for `/api/**` and exposes the `X-Splunky-Session-Id`
+header, so separate frontend/backend routes are supported.
+
 ## Tests
 
 ```bash
